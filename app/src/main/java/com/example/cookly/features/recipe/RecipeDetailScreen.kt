@@ -13,18 +13,24 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.layout.ContentScale
 import com.example.cookly.data.source.remote.MealDto
+import com.example.cookly.features.favourites.FavouriteViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RecipeDetailScreen(
     id: String,
     onBack: () -> Unit,
-    vm: RecipeDetailViewModel = viewModel()
+    vm: RecipeDetailViewModel = viewModel(),
+    favVm: FavouriteViewModel = viewModel()
 ) {
     LaunchedEffect(id) { vm.load(id) }
-    val meal = vm.meal.collectAsState().value
+
+    val meal by vm.meal.collectAsState()
+    // Lấy trạng thái favourite trực tiếp từ Room
+    val isFavourite by favVm.isFavouriteFlow(id).collectAsState(initial = false)
 
     Scaffold(
         topBar = {
@@ -39,19 +45,46 @@ fun RecipeDetailScreen(
         }
     ) { pad ->
         if (meal == null) {
-            Box(Modifier.fillMaxSize().padding(pad), contentAlignment = androidx.compose.ui.Alignment.Center) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .padding(pad),
+                contentAlignment = Alignment.Center
+            ) {
                 CircularProgressIndicator()
             }
         } else {
-            DetailBody(Modifier.padding(pad).padding(16.dp), meal)
+            DetailBody(
+                modifier = Modifier
+                    .padding(pad)
+                    .padding(16.dp),
+                meal = meal!!,
+                isFavourite = isFavourite,
+                onToggleFavourite = {
+                    if (isFavourite) {
+                        favVm.removeFavourite(id)
+                    } else {
+                        favVm.addFavourite(meal!!)
+                    }
+                }
+            )
         }
     }
 }
 
 @Composable
-private fun DetailBody(mod: Modifier, meal: MealDto) {
+private fun DetailBody(
+    modifier: Modifier,
+    meal: MealDto,
+    isFavourite: Boolean,
+    onToggleFavourite: () -> Unit
+) {
     val ingredients = buildIngredients(meal)
-    LazyColumn(mod, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+
+    LazyColumn(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
         item {
             AsyncImage(
                 model = meal.strMealThumb,
@@ -63,6 +96,17 @@ private fun DetailBody(mod: Modifier, meal: MealDto) {
             )
             Spacer(Modifier.height(8.dp))
             Text("Category: ${meal.strCategory ?: "-"} • Area: ${meal.strArea ?: "-"}")
+            Spacer(Modifier.height(12.dp))
+
+            Button(
+                onClick = onToggleFavourite,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    if (isFavourite) "Remove from favourites"
+                    else "Add to favourites"
+                )
+            }
         }
         item { Text("Ingredients", style = MaterialTheme.typography.titleMedium) }
         items(ingredients) { Text("• $it") }

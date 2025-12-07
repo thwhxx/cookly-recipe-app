@@ -1,17 +1,20 @@
 package com.example.cookly.data.favourites
 
-import com.google.firebase.Firebase
-import com.google.firebase.firestore.FirebaseFirestore
-import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.flow.Flow
 
-class FavouriteRepository {
-    private val db = FirebaseFirestore.getInstance()
-    private val favouritesRef = db.collection("favourite")
+class FavouriteRepository(
+    private val dao: FavouriteDao
+) {
 
-    suspend fun addFavourite(favouriteEntity: FavouriteEntity) {
-        favouritesRef.document(favouriteEntity.id).set(favouriteEntity).await()
+    fun getFavourites(): Flow<List<FavouriteEntity>> = dao.getAll()
+
+    fun isFavourite(mealId: String): Flow<Boolean> = dao.isFavourite(mealId)
+
+    suspend fun addFavourite(entity: FavouriteEntity) {
+        dao.upsert(entity)
     }
-    suspend fun getFavourites(): List<FavouriteEntity> {
-        return favouritesRef.get().await().documents.mapNotNull { it.toObject(FavouriteEntity::class.java) }
+
+    suspend fun removeFavourite(mealId: String) {
+        dao.deleteByMealId(mealId)
     }
 }

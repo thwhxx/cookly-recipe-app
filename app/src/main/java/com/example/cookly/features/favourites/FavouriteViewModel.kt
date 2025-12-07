@@ -1,53 +1,59 @@
 package com.example.cookly.features.favourites
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.android.identity.util.UUID
+import com.example.cookly.data.favourites.FavouriteDatabase
 import com.example.cookly.data.favourites.FavouriteEntity
 import com.example.cookly.data.favourites.FavouriteRepository
+import com.example.cookly.data.source.remote.MealDto
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
-import java.time.LocalDateTime
-import java.util.Calendar
+import java.util.Locale
 
-class FavouriteViewModel : ViewModel() {
-    private val repository = FavouriteRepository()
-    val name = MutableStateFlow("")
-    val thumbnail = MutableStateFlow("")
-    val notes = MutableStateFlow("")
-    val updatedAt = MutableStateFlow("")
+class FavouriteViewModel(app: Application) : AndroidViewModel(app) {
 
-    private val _favourites = MutableStateFlow<List<FavouriteEntity>>(emptyList())
-    val favourites: StateFlow<List<FavouriteEntity>> = _favourites
+    private val repo: FavouriteRepository
+
+    val favourites: StateFlow<List<FavouriteEntity>>
 
     init {
-        loadFavourites()
+        val dao = FavouriteDatabase.getInstance(app).favouriteDao()
+        repo = FavouriteRepository(dao)
+
+        favourites = repo.getFavourites()
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = emptyList()
+            )
     }
 
-    fun loadFavourites() {
+    fun isFavouriteFlow(mealId: String) = repo.isFavourite(mealId)
+
+    fun addFavourite(meal: MealDto) {
+        val mealId = meal.idMeal ?: return
+        val name = meal.strMeal ?: return
+        val thumb = meal.strMealThumb ?: ""
+
         viewModelScope.launch {
-            _favourites.value = repository.getFavourites()
+            val entity = FavouriteEntity(
+                mealId = mealId,
+                mealName = name,
+                thumbnail = thumb,
+                notes = null,
+                updatedAt = System.currentTimeMillis()
+            )
+            repo.addFavourite(entity)
         }
     }
 
-    suspend fun addFavourite() {
-        if (name.value.isNotBlank() && thumbnail.value.isNotBlank()) {
-            val favourite = FavouriteEntity(
-                id = UUID.randomUUID().toString(),
-                mealName = name.value,
-                notes = notes.value,
-                thumbnail = thumbnail.value,
-                updatedAt = SimpleDateFormat("yyyy-MM-dd").format(
-                    Calendar.getInstance().time.toString()
-                )
-            )
-            repository.addFavourite(favourite)
-            name.value = ""
-            notes.value = ""
-            thumbnail.value = ""
-            loadFavourites()
+    fun removeFavourite(mealId: String) {
+        viewModelScope.launch {
+            repo.removeFavourite(mealId)
         }
     }
 }

@@ -4,11 +4,16 @@ import retrofit2.http.GET
 import retrofit2.http.Query
 
 interface MealApiService {
-    // search by keyword
-    @GET("search.php")
-    suspend fun searchMeals(@Query("s") query: String): MealResponse
 
-    // lookup by id
+    // Search meals by keyword
+    @GET("search.php")
+    suspend fun searchMeals(
+        @Query("s") query: String
+    ): MealResponse
+
+    // Lookup meal by ID
     @GET("lookup.php")
-    suspend fun getMealById(@Query("i") id: String): MealResponse
+    suspend fun getMealById(
+        @Query("i") id: String
+    ): MealResponse
 }

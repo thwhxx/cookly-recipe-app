@@ -1,24 +1,23 @@
 package com.example.cookly.data.favourites
 
 import androidx.room.Dao
-import androidx.room.Delete
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface FavouriteDao {
-    @get:Query("SELECT * FROM favourites")
-    val all: MutableList<FavouriteEntity?>?
 
-    @Query("SELECT * FROM favourites WHERE id IN (:favouriteIds)")
-    fun loadAllByIds(favouriteIds: Array<String?>?): MutableList<FavouriteEntity?>?
+    @Query("SELECT * FROM favourites ORDER BY updated_at DESC")
+    fun getAll(): Flow<List<FavouriteEntity>>
 
-    @Query("SELECT * FROM favourites WHERE meal_name LIKE :name LIMIT 1")
-    fun findByName(name: String?): FavouriteEntity?
+    @Query("SELECT EXISTS(SELECT 1 FROM favourites WHERE meal_id = :mealId)")
+    fun isFavourite(mealId: String): Flow<Boolean>
 
-    @Insert
-    fun insertAll(vararg favourites: FavouriteEntity?)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(favourite: FavouriteEntity)
 
-    @Delete
-    fun delete(favourite: FavouriteEntity?)
+    @Query("DELETE FROM favourites WHERE meal_id = :mealId")
+    suspend fun deleteByMealId(mealId: String)
 }

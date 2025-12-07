@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 class RecipeDetailViewModel : ViewModel() {
+
     private val repo = MealRepository()
 
     private val _meal = MutableStateFlow<MealDto?>(null)
@@ -16,7 +17,11 @@ class RecipeDetailViewModel : ViewModel() {
 
     fun load(id: String) {
         viewModelScope.launch {
-            _meal.value = repo.getMeal(id)
+            try {
+                _meal.value = repo.getMealDetail(id)
+            } catch (e: Exception) {
+                _meal.value = null
+            }
         }
     }
 }

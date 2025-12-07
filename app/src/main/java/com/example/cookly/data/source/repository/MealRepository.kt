@@ -12,13 +12,13 @@ class MealRepository {
         api.searchMeals(query).meals ?: emptyList()
     }
 
-    suspend fun getMeal(id: String): MealDto? = safeIo {
-        api.getMealById(id).meals?.firstOrNull()
+    suspend fun getMealDetail(id: String): MealDto? {
+        return api.getMealById(id).meals?.firstOrNull()
     }
 
     private suspend fun <T> safeIo(block: suspend () -> T): T =
         withContext(Dispatchers.IO) {
-            try { block() } catch (_: Exception) { // nuốt lỗi để UI không crash
+            try { block() } catch (_: Exception) {
                 @Suppress("UNCHECKED_CAST")
                 (when (null) { else -> emptyList<Any>() } as? T) ?: null as T
             }
