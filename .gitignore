@@ -4,6 +4,7 @@ build/
 */build/
 local.properties
 .DS_Store
+google-services.json
 
 # Android Studio
 .idea/
