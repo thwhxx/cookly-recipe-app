@@ -1,14 +1,14 @@
-package com.example.cookly.data.favourites;
+package com.example.cookly.data.favourites
 
-import androidx.room.ColumnInfo;
-import androidx.room.Entity;
-import androidx.room.PrimaryKey;
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.PrimaryKey
 
-@Entity
-public class FavouriteEntity{
-    @PrimaryKey
-    public int id;
-
-    @ColumnInfo(name = "meal_name")
-    public String mealName;
-}
+@Entity(tableName = "favourites")
+data class FavouriteEntity(
+    @PrimaryKey val id: String,
+    @ColumnInfo(name = "meal_name") val mealName: String,
+    @ColumnInfo(name = "thumbnail") val thumbnail: String,
+    @ColumnInfo(name = "notes") val notes: String? = null,
+    @ColumnInfo(name = "updated_at") val updatedAt: String
+)

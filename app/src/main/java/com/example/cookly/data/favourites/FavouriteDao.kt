@@ -1,26 +1,24 @@
-package com.example.cookly.data.favourites;
+package com.example.cookly.data.favourites
 
-import androidx.room.Dao;
-import androidx.room.Delete;
-import androidx.room.Insert;
-import androidx.room.Query;
-
-import java.util.List;
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.Query
 
 @Dao
-public interface FavouriteDao {
-    @Query("SELECT * FROM favourite")
-    List<FavouriteEntity> getAll();
+interface FavouriteDao {
+    @get:Query("SELECT * FROM favourites")
+    val all: MutableList<FavouriteEntity?>?
 
-    @Query("SELECT * FROM favourite WHERE id IN (:favouriteIds)")
-    List<FavouriteEntity> loadAllByIds(int[] favouriteIds);
+    @Query("SELECT * FROM favourites WHERE id IN (:favouriteIds)")
+    fun loadAllByIds(favouriteIds: Array<String?>?): MutableList<FavouriteEntity?>?
 
-    @Query("SELECT * FROM favourite WHERE meal_name LIKE :mealName LIMIT 1")
-    FavouriteEntity findByName(String name);
+    @Query("SELECT * FROM favourites WHERE meal_name LIKE :name LIMIT 1")
+    fun findByName(name: String?): FavouriteEntity?
 
     @Insert
-    void insertAll(FavouriteEntity... favourites);
+    fun insertAll(vararg favourites: FavouriteEntity?)
 
     @Delete
-    void delete(FavouriteEntity favourite);
+    fun delete(favourite: FavouriteEntity?)
 }
