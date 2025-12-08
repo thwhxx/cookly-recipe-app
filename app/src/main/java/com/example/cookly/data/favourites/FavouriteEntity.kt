@@ -19,7 +19,6 @@ data class FavouriteEntity(
     @ColumnInfo(name = "notes")
     val notes: String? = null,
 
-    // Lưu dạng millis cho gọn
     @ColumnInfo(name = "updated_at")
     val updatedAt: Long = System.currentTimeMillis()
 )
